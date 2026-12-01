@@ -16,6 +16,13 @@ const SHELL = [
 	"assets/icon-maskable-512.png",
 	"assets/apple-touch-icon.png",
 	"assets/images/cloud.png",
+	"assets/images/cloud-white.png",
+	"assets/images/discord.png",
+	"assets/images/github.png",
+	"assets/images/linkedin.png",
+	"assets/images/mail.png",
+	"assets/images/telegram.png",
+	"assets/images/website.png",
 ];
 const MEDIA = ["assets/chill-rain.mp4", "assets/rain-chill.m4a"];
 

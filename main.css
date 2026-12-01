@@ -327,8 +327,8 @@ h1 .accent {
 	font-family: var(--font-sans);
 	font-size: 13px;
 	font-weight: 500;
-	padding: 8px 14px;
-	min-height: 34px;
+	padding: 10px 16px;
+	min-height: 44px;
 	cursor: pointer;
 	transition: background-color 160ms var(--ease-standard);
 }
@@ -450,8 +450,13 @@ h1 .accent {
 /* Reduced motion: no blur/translate entrances, no pulse, no lift. */
 @media (prefers-reduced-motion: reduce) {
 	.enter,
-	.timer-options.open {
+	.timer-options.open,
+	.keyboard-help {
 		animation: none;
+	}
+
+	.keyboard-help {
+		opacity: 1;
 	}
 
 	#timer-btn.timer-active {

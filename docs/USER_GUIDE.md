@@ -22,6 +22,7 @@
   - `Space` or `Enter` - Toggle mute
   - `↑` - Increase volume
   - `↓` - Decrease volume
+  - `T` - Toggle the sleep timer menu
 
 ### Sleep Timer
 - Click the clock icon or press `T` to open the timer menu

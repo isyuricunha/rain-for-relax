@@ -65,7 +65,9 @@
 	}
 
 	function updateSliderFill() {
-		var pct = targetVolume * 100 + "%";
+		/* The fill follows the slider's display value so the thumb and the
+		   filled track always agree (e.g. both at 0 while muted). */
+		var pct = (parseFloat(volumeSlider.value) || 0) * 100 + "%";
 		volumeSlider.style.background =
 			"linear-gradient(to right, var(--accent-teal) 0%, var(--accent-teal) " +
 			pct +
@@ -78,8 +80,10 @@
 	   innerHTML here cannot carry untrusted content. Icons are Feather's
 	   volume-2 (unmuted) and volume-x (muted). */
 	function updateMuteButton() {
+		var mutedNow = isMuted || audio.volume === 0;
+		muteButton.setAttribute("aria-pressed", String(mutedNow));
 		var icon = muteButton.querySelector("svg");
-		if (isMuted || audio.volume === 0) {
+		if (mutedNow) {
 			icon.innerHTML =
 				'<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
 				'<line x1="23" y1="9" x2="17" y2="15"></line>' +
@@ -105,13 +109,27 @@
 		audio.volume = 0;
 		var playAttempt = audio.play();
 		if (playAttempt) {
-			playAttempt.then(function () {
-				fadeVolume(0, targetVolume, 1500);
-			});
+			playAttempt.then(
+				function () {
+					if (!isMuted) {
+						fadeVolume(0, targetVolume, 1500);
+					}
+				},
+				function () {
+					/* Start failed (unsupported codec or an aborted load):
+					   surface it by restoring the start gate. */
+					started = false;
+					startPanel.style.display = "";
+					controls.hidden = true;
+				}
+			);
 		}
 	}
 
 	function enterPlayerDirectly() {
+		if (started) {
+			return;
+		}
 		started = true;
 		startPanel.style.display = "none";
 		controls.hidden = false;
@@ -127,13 +145,18 @@
 		}
 	}
 
-	/* Mute and volume controls. lastVolume remembers the pre-mute level. */
+	/* Mute and volume controls. lastVolume remembers the pre-mute level.
+	   Unmuting re-arms a running timer fade so the soft fade-out still
+	   happens. */
 	function toggleMute() {
 		if (isMuted) {
 			isMuted = false;
 			targetVolume = lastVolume || 0.5;
 			audio.volume = targetVolume;
 			volumeSlider.value = targetVolume;
+			if (timerInterval) {
+				timerFading = false;
+			}
 		} else {
 			isMuted = true;
 			lastVolume = targetVolume || 0.5;
@@ -143,6 +166,7 @@
 		}
 		updateMuteButton();
 		updateSliderFill();
+		saveVolume();
 	}
 
 	function adjustVolume(delta) {
@@ -154,6 +178,7 @@
 		volumeSlider.value = targetVolume;
 		updateMuteButton();
 		updateSliderFill();
+		saveVolume();
 	}
 
 	volumeSlider.addEventListener("input", function () {
@@ -164,20 +189,24 @@
 		audio.volume = targetVolume;
 		updateMuteButton();
 		updateSliderFill();
+		saveVolume();
 	});
 
 	muteButton.addEventListener("click", toggleMute);
 
-	/* Keep the saved preference in sync. */
-	audio.addEventListener("volumechange", function () {
-		if (!isNaN(parseFloat(audio.volume))) {
-			localStorage.setItem("rainVolume", audio.volume);
-		}
-	});
+	/* Persist the preference only on explicit user input, never during the
+	   rAF fades (which mutate volume many times per second). */
+	function saveVolume() {
+		localStorage.setItem("rainVolume", targetVolume);
+	}
 
 	/* Sleep timer with a soft fade-out before pause. */
 	function toggleTimerOptions() {
-		timerOptions.classList.toggle("open");
+		var open = timerOptions.classList.toggle("open");
+		timerBtn.setAttribute("aria-expanded", String(open));
+		if (open) {
+			timerOptions.querySelector("button").focus();
+		}
 	}
 
 	timerBtn.addEventListener("click", toggleTimerOptions);
@@ -224,7 +253,10 @@
 			timerBtn.classList.remove("timer-active");
 			timerDisplay.textContent = "Timer: Complete";
 			audio.pause();
-			audio.volume = targetVolume;
+			if (!isMuted) {
+				audio.volume = targetVolume;
+			}
+			updateMuteButton();
 			setTimeout(function () {
 				timerDisplay.textContent = "";
 			}, 3000);
