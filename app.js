@@ -44,7 +44,7 @@
 	}
 
 	/* Volume fades (rAF loop; user input cancels any running fade). */
-	function fadeVolume(from, to, duration) {
+	function fadeVolume(from, to, duration, onDone) {
 		var id = ++fadeId;
 		var startTime = performance.now();
 		function step(now) {
@@ -55,6 +55,8 @@
 			audio.volume = from + (to - from) * t;
 			if (t < 1) {
 				requestAnimationFrame(step);
+			} else if (onDone) {
+				onDone();
 			}
 		}
 		requestAnimationFrame(step);
@@ -112,7 +114,9 @@
 			playAttempt.then(
 				function () {
 					if (!isMuted) {
-						fadeVolume(0, targetVolume, 1500);
+						/* Resync the mute button once the fade finishes, so a
+						   gate restored after a failed start comes back clean. */
+						fadeVolume(0, targetVolume, 1500, updateMuteButton);
 					}
 				},
 				function () {
