@@ -121,6 +121,7 @@
 					started = false;
 					startPanel.style.display = "";
 					controls.hidden = true;
+					updateMuteButton();
 				}
 			);
 		}
@@ -134,7 +135,9 @@
 		startPanel.style.display = "none";
 		controls.hidden = false;
 		revealControls();
-		fadeVolume(0, targetVolume, 1500);
+		if (!isMuted) {
+			fadeVolume(0, targetVolume, 1500);
+		}
 	}
 
 	function revealControls() {
@@ -202,10 +205,22 @@
 
 	/* Sleep timer with a soft fade-out before pause. */
 	function toggleTimerOptions() {
-		var open = timerOptions.classList.toggle("open");
-		timerBtn.setAttribute("aria-expanded", String(open));
-		if (open) {
+		if (timerOptions.classList.contains("open")) {
+			closeTimerOptions();
+		} else {
+			timerOptions.classList.add("open");
+			timerBtn.setAttribute("aria-expanded", "true");
 			timerOptions.querySelector("button").focus();
+		}
+	}
+
+	function closeTimerOptions() {
+		timerOptions.classList.remove("open");
+		timerBtn.setAttribute("aria-expanded", "false");
+		/* Return focus to the trigger when the focus was inside the menu
+		   (selection via keyboard or click); otherwise leave it alone. */
+		if (timerOptions.contains(document.activeElement)) {
+			timerBtn.focus();
 		}
 	}
 
@@ -217,7 +232,7 @@
 			button.addEventListener("click", function () {
 				var minutes = parseInt(button.getAttribute("data-minutes"), 10);
 				startTimer(minutes * 60);
-				timerOptions.classList.remove("open");
+				closeTimerOptions();
 			});
 		}
 	);
@@ -228,7 +243,7 @@
 		cancelFade();
 		timerDisplay.textContent = "";
 		timerBtn.classList.remove("timer-active");
-		timerOptions.classList.remove("open");
+		closeTimerOptions();
 		if (started && !audio.paused) {
 			fadeVolume(audio.volume, targetVolume, 500);
 		}
@@ -279,7 +294,7 @@
 			!event.target.closest(".sleep-timer") &&
 			!event.target.closest("#timer-options")
 		) {
-			timerOptions.classList.remove("open");
+			closeTimerOptions();
 		}
 	});
 
@@ -345,8 +360,8 @@
 	/* Boot. */
 	startBtn.addEventListener("click", startPlayback);
 	updateMuteButton();
-	updateSliderFill();
 	volumeSlider.value = targetVolume;
+	updateSliderFill();
 	setupKeyboardHelp();
 
 	if (video) {

@@ -463,6 +463,13 @@ h1 .accent {
 		animation: none;
 	}
 
+	/* The dismissal still needs to hide the element instantly. */
+	.keyboard-help.hidden {
+		animation: none;
+		opacity: 0;
+		visibility: hidden;
+	}
+
 	#logo:hover,
 	.social a:hover img,
 	#volume-slider::-webkit-slider-thumb:hover {
