@@ -1,76 +1,103 @@
-# 🌧️ Rain for Relax
+# Rain for Relax
 
-A minimalist, single-page ambient app that plays soothing rain sounds over a beautiful looping video. Perfect for relaxation, focus, or sleep.
+Rain sounds over a looping rainy-window video, in a single page. No build, no framework, no account. Press play, and the interface gets out of the way.
+
+*Just appreciate. Relax. Be well.*
 
 [![License](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Website](https://img.shields.io/website?url=https%3A%2F%2Frain-for-relax.yuricunha.com)](https://rain-for-relax.yuricunha.com)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.rain-for-relax.yuricunha.com)](https://www.rain-for-relax.yuricunha.com)
 
-## 🌟 Features
+![Rain for Relax on desktop and mobile](docs/screenshots/hero.jpg)
 
-- 🎥 Beautiful looping rain video background
-- 🌊 High-quality rain audio that loops seamlessly
-- 🎚️ Volume control with keyboard shortcuts
-- ⏱️ Sleep timer with a soft volume fade-out (5/15/30/60 min)
-- 📶 Installable PWA that works offline
-- 🌙 Clean, distraction-free interface styled with YuTheme (dark, teal accent)
-- 📱 Fully responsive design
-- ⚡ Lightning fast (no frameworks, no build step)
-- 🔒 Privacy-focused (runs entirely in your browser)
+## Features
 
-## 🚀 Quick Start
+- Looping rain video background (H.264, 4.5 MB) and rain audio (AAC, 11.3 MB), sized for a light first load
+- Sleep timer (5, 15, 30 or 60 minutes) that fades the volume out over its last 10 seconds
+- Installable PWA: after the first visit the app and its media come from the local cache, so it works offline
+- Smooth volume fades on start, on cancel and on timer completion
+- Dark interface following the YuTheme design system, with keyboard support and reduced-motion handling
+- Responsive layout for phones and desktops
 
-1. Visit [rain-for-relax.yuricunha.com](https://rain-for-relax.yuricunha.com)
-2. Click "click here to begin" to start the audio
-3. Use the volume controls to adjust the sound
-4. Press `M` to mute/unmute, or use the volume slider
-5. Press `T` to set a sleep timer, or install it as an app and enjoy it offline
+## Getting started
 
-## ⌨️ Keyboard Shortcuts
+1. Open [www.rain-for-relax.yuricunha.com](https://www.rain-for-relax.yuricunha.com).
+2. Click "And, click here to begin." Browsers require one interaction before audio can play; browsers that allow autoplay start on their own.
+3. Adjust the volume, or just leave it be.
 
-- `M` - Toggle mute
-- `Space` or `Enter` - Toggle mute
-- `↑` - Increase volume
-- `↓` - Decrease volume
-- `T` - Toggle the sleep timer menu
+There is nothing to install and nothing to sign up for.
 
-## 📁 Project Structure
+### Offline and as an installed app
+
+After the first visit, the whole app, including the audio and video, is served from the local cache, so it opens and plays without a connection. For a window without browser bars, install it as an app:
+
+- iOS: Share, then Add to Home Screen
+- Android and Chrome: menu, then Install app
+- Desktop Chrome and Edge: the install icon in the address bar
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Volume slider | Set the level; the choice is remembered in your browser |
+| Speaker button | Mute and unmute |
+| Clock button | Open the sleep timer menu |
+| `M`, `Space` or `Enter` | Toggle mute |
+| `↑` / `↓` | Increase or decrease volume |
+| `T` | Toggle the sleep timer menu |
+
+The timer shows a countdown in the player and ends with a soft fade to silence.
+
+## Run locally
+
+The project is plain HTML, CSS and JavaScript with no build step.
+
+```bash
+python -m http.server 8000
+```
+
+Then open http://localhost:8000. A local server is recommended because browsers treat localhost as a secure context, which the service worker requires.
+
+## Project structure
 
 ```
 rain-for-relax/
-├── assets/
-│   ├── images/          # Icons and logos (cloud-white.png powers the header)
-│   ├── icon-192.png     # PWA icon
-│   ├── icon-512.png     # PWA icon
-│   ├── icon-maskable-512.png
-│   ├── apple-touch-icon.png
-│   ├── chill-rain.mp4   # Background video
-│   └── rain-chill.m4a   # Audio file
-├── docs/                # Documentation
-│   ├── USER_GUIDE.md    # User documentation
-│   └── DEVELOPER.md     # Developer documentation
-├── .github/             # GitHub workflows
-├── index.html           # Main HTML file
-├── main.css             # Styles (YuTheme 2.8.1 Dark tokens)
-├── app.js               # Player behavior (start gate, fades, timer, SW registration)
-├── sw.js                # Service worker (offline cache)
-├── manifest.webmanifest # PWA manifest
-├── vercel.json          # Vercel config
-└── license.md           # License information
+├── index.html            # Single page: video background, start gate, player
+├── main.css              # YuTheme 2.8.1 Dark tokens and styles
+├── app.js                # Player behavior, fades, timer, service worker setup
+├── sw.js                 # Service worker (shell pre-cache, cache-first media)
+├── manifest.webmanifest  # PWA manifest
+├── assets/               # Media, icons and images
+└── docs/                 # User guide and developer documentation
 ```
 
-## 📄 License
+## Deployment
 
-This project is licensed under the GNU Affero General Public License v3.0 - see the [license.md](license.md) file for details.
+Any static host works. This repository deploys to GitHub Pages and Vercel on every push to `main`; the video ships with faststart and no audio track, so playback starts as soon as the first bytes arrive.
 
-## 👤 Author
+## What it does not do
+
+It plays one rain sound and one scene. There is no sound mixing, no playlists, no multiple scenes and no accounts.
+
+## Documentation
+
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md): usage, shortcuts and troubleshooting
+- [docs/DEVELOPER.md](docs/DEVELOPER.md): structure, service worker strategy and deployment
+
+## License
+
+This project is licensed under the GNU Affero General Public License v3.0. See [license.md](license.md).
+
+## Author
 
 **Yuri Cunha**
+
 - Website: [yuricunha.com](https://yuricunha.com)
 - GitHub: [@isyuricunha](https://github.com/isyuricunha)
 - Contact: me@yuricunha.com
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Rain sounds and video are royalty-free
 - Icons from [Feather Icons](https://feathericons.com/)
 - Fonts from [Google Fonts](https://fonts.google.com/)
+- Visual identity from [YuTheme](https://github.com/isyuricunha/yutheme)
